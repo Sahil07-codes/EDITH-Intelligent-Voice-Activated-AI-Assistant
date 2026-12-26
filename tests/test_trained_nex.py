@@ -6,6 +6,8 @@ from nex_model import NexWake, DualNexWake, ROBUST_MODEL, MODEL, DIM, FeatureStr
 from audio import FRAME_BYTES
 
 class TrainedNexTests(unittest.TestCase):
+    @unittest.skipUnless(MODEL.is_file() and ROBUST_MODEL.is_file(),
+                         "private trained NEX profiles are not part of the public checkout")
     def test_bundled_model_selected_and_compact(self):
         with patch.dict(os.environ,{"EDITH_WAKE_ENGINE":"trained"}):
             w,warning=make_wake(None)
@@ -16,7 +18,10 @@ class TrainedNexTests(unittest.TestCase):
         self.assertEqual(w.primary.hidden.shape,(DIM,24))
         self.assertLess(ROBUST_MODEL.stat().st_size,30000)
     def test_silence_never_detected(self):
-        w=NexWake()
+        params=dict(version=2,weight=np.zeros(24,dtype=np.float32),
+                    bias=0.,threshold=9.,hidden=np.zeros((DIM,24),dtype=np.float32),
+                    offset=np.zeros(24,dtype=np.float32))
+        w=NexWake(params=params)
         for _ in range(150):
             self.assertIsNone(w.feed(bytes(FRAME_BYTES)))
         self.assertTrue(w.closed)
