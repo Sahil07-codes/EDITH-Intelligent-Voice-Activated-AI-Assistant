@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b111d">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.json">
+  <title>EDITH — Personal Assistant</title>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark" aria-hidden="true"><span></span></div><div><h1>EDITH<span>.</span></h1><small>PERSONAL ASSISTANT</small></div></div>
+  <div class="header-actions"><span class="local-tag"><i></i> Local workspace</span><button id="logout" class="secondary" hidden>Lock workspace</button></div>
+</header>
+<main>
+  <section id="login" class="login panel">
+    <div class="core-orbit" aria-hidden="true"><div class="core-inner"></div></div>
+    <h2>Connect to EDITH</h2><p>Enter your private access token from the desktop <code>data/token</code> file.</p>
+    <form id="loginForm"><input id="token" type="password" autocomplete="current-password" required placeholder="Access token" aria-label="Access token"><button>Connect</button></form>
+  </section>
+  <div id="workspace" hidden>
+    <div class="welcome"><div><p class="eyebrow">YOUR PERSONAL WORKSPACE</p><h2>Command center</h2><p>Capture commitments, organize deadlines and stay on track.</p></div><p id="workspaceDate" class="date"></p></div>
+    <div class="summary-grid" aria-label="Task summary">
+      <div class="metric"><p>Open tasks</p><strong id="openCount">0</strong><span>In progress</span></div>
+      <div class="metric"><p>Due today</p><strong id="todayCount">0</strong><span>On your radar</span></div>
+      <div class="metric warn"><p>Overdue</p><strong id="overdueCount">0</strong><span>Needs attention</span></div>
+      <div class="metric positive"><p>Completed</p><strong id="doneCount">0</strong><span>All time</span></div>
+    </div>
+    <div class="control-grid">
+      <section class="panel voice-panel">
+        <div class="section-head"><div><p class="eyebrow">VOICE INTERFACE</p><h2>Voice capture</h2></div><span id="listener" class="status" role="status">Offline</span></div>
+        <div class="assistant-core">
+          <div id="coreOrbit" class="core-orbit" aria-hidden="true"><div class="core-inner"></div></div>
+          <div><p id="activity" class="activity">Microphone off</p><p id="profileStatus">Say “NEXT” to activate NEX.</p><button id="listen">Enable listening</button></div>
+        </div>
+        <div id="voiceDetails" hidden>
+          <div class="meter-label"><span>Microphone signal</span><span id="micStatus">Waiting for microphone</span></div>
+          <progress class="mic-meter" aria-label="Microphone peak" id="micMeter" max="100" value="0"></progress>
+          <p id="voiceCounts" class="voice-counts"></p>
+          <div id="draftBox" class="voice-last" hidden><strong>Live transcript <span class="muted">(draft)</span></strong><p id="draftText" class="draft-text"></p></div>
+          <div class="voice-last"><strong id="voiceDecision">Waiting for wake word</strong><p id="voiceScore"></p><p id="voiceText" hidden></p></div>
+          <div class="efficiency"><span>Command audio captured</span><strong id="decodeStats">0 s / 0 s</strong></div>
+          <p id="vadStatus" class="muted"></p>
+          <p id="wakeTiming" class="muted"></p><p id="wakeWarning" class="muted" role="alert" hidden></p>
+        </div>
+        <label class="pause-setting" for="pauseSeconds">Wait after you stop speaking
+          <select id="pauseSeconds"><option value="2.5">2.5 seconds · balanced</option><option value="4">4 seconds · thoughtful</option><option value="6">6 seconds · long pauses</option></select>
+        </label>
+        <details class="help"><summary>How to use wake-word mode</summary><p>Say “NEXT, submit my assignment tomorrow” or say “NEXT”, pause, then start dictating within 15 seconds. Keep speaking naturally; EDITH waits for the selected silence duration (default 2.5 seconds), plus another 2 seconds if the phrase appears unfinished. It can capture for up to 2 minutes, and never saves a partial task at the safety limit. Each activation saves one task. Say NEXT at the beginning of a phrase. Your personalized acoustic model is already trained. Use a short natural pause after NEXT. No speaker enrollment is needed. General speech recognition starts only after activation. The accuracy engine decodes once after you finish; uncertain transcriptions appear in review instead of being saved as tasks.</p><p>Say “NEXT, cancel” to cancel a command or “NEXT, pause listening” to stop capture. Any nearby speaker who uses the wake word can activate this mode.</p></details>
+        <details class="help learning" id="learning">
+          <summary>Speech learning <span id="learnCount" class="muted"></span></summary>
+          <p>Teach EDITH words it mishears. Approved corrections are remembered locally and applied to future voice tasks. The speech model itself is not retrained.</p>
+          <form id="learnForm">
+            <label>EDITH heard<input id="heard" required maxlength="120" placeholder="sign mint"></label>
+            <label>Correct phrase<input id="intended" required maxlength="120" placeholder="assignment"></label>
+            <button>Learn correction</button>
+          </form>
+          <div id="learnedRules"></div>
+        </details>
+      </section>
+      <section class="panel capture-panel">
+        <div class="section-head"><div><p class="eyebrow">QUICK CAPTURE</p><h2>New task</h2></div><span class="small-tag">Manual</span></div>
+        <form id="capture" class="capture-form"><label for="phrase">Natural language</label><input id="phrase" placeholder="I need to submit my assignment by Friday" required><button class="secondary">Interpret phrase</button></form>
+        <div class="form-divider"></div>
+        <form id="taskForm">
+          <label>Task title<input id="title" required maxlength="300" placeholder="What needs to be done?"></label>
+          <div class="form-grid"><label>Deadline<input id="due" type="datetime-local"></label><label>Priority<select id="priority"><option>normal</option><option>high</option><option>low</option></select></label></div>
+          <button id="addTask">Add task</button>
+          <button id="cancelReview" class="secondary" type="button" hidden>Cancel review</button>
+        </form>
+      </section>
+    </div>
+    <section class="panel task-panel" id="reviewPanel" hidden>
+      <div class="section-head"><div><p class="eyebrow">CHECK BEFORE SAVING</p><h2>Voice tasks needing review</h2></div><span id="reviewCount" class="status"></span></div>
+      <div id="reviewItems"></div>
+    </section>
+    <section class="panel task-panel">
+      <div class="section-head"><div><p class="eyebrow">WORKSPACE</p><h2>Your tasks</h2></div><button id="notify" class="secondary">Enable notifications</button></div>
+      <nav aria-label="Task filters"><button data-filter="open" aria-pressed="true">Open</button><button data-filter="today" aria-pressed="false">Today</button><button data-filter="overdue" aria-pressed="false">Overdue</button><button data-filter="done" aria-pressed="false">Completed</button></nav>
+      <div id="tasks"></div>
+    </section>
+  </div>
+  <p id="message" role="status" aria-live="polite"></p>
+</main>
+<footer><span>EDITH v2.7.0 · accuracy listener</span><span>Local processing · Audio never saved by EDITH</span></footer>
+<script src="/app.js"></script>
+</body>
+</html>
